@@ -82,10 +82,14 @@ export default function LectureList({
 	const isRefreshing = isValidating && data && data.length === size;
 
 	useEffect(() => {
-		if (isVisible && !isReachingEnd && !isRefreshing) {
-			setSize(size + 1);
-		}
-	}, [isVisible, isRefreshing]);
+		if (!isVisible || isReachingEnd || isLoadingMore || isRefreshing) return;
+
+		const timer = setTimeout(() => {
+			setSize((prev) => prev + 1);
+		}, 250);
+
+		return () => clearTimeout(timer);
+	}, [isVisible, isReachingEnd, isLoadingMore, isRefreshing, setSize]);
 
 	useEffect(() => {
 		const params = new URLSearchParams(window.location.search);
@@ -148,11 +152,6 @@ export default function LectureList({
 		
 		document.body.addEventListener("mousedown", handler);
 	  
-		// Only load more data when the component is visible and there are more pages
-		if (isVisible && !isReachingEnd && !isLoadingMore) {
-		  // Trigger next page load
-		  setSize(size + 1);
-		}
 	  
 		// Cleanup event listener when the component is unmounted
 		return () => document.body.removeEventListener("mousedown", handler);

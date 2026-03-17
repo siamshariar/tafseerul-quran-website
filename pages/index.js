@@ -141,10 +141,18 @@ export async function getStaticProps() {
 	const url = `${youtube.url}/playlistItems?key=${youtube.key}&part=snippet&playlistId=${youtube.uploadPlaylistID}&maxResults=${constants.MAX_YOUTUBE_PAGE_LIMIT}`;
 	const first50res = await getYoutubeResponseByUrl(url);
 	const first50Data = await first50res.json();
-	let newURL = url + `&pageToken=${first50Data.nextPageToken}`;
-	const second50res = await getYoutubeResponseByUrl(newURL);
-	const second50Data = await second50res.json();
-	const first100Videos = first50Data.items.concat(second50Data.items);
+
+	const first50Items = Array.isArray(first50Data.items) ? first50Data.items : [];
+	let second50Items = [];
+
+	if (first50Data.nextPageToken) {
+		const newURL = `${url}&pageToken=${first50Data.nextPageToken}`;
+		const second50res = await getYoutubeResponseByUrl(newURL);
+		const second50Data = await second50res.json();
+		second50Items = Array.isArray(second50Data.items) ? second50Data.items : [];
+	}
+
+	const first100Videos = [...first50Items, ...second50Items];
 
 	if (!homeBooks) {
 		homeBooks = books.filter((item) => item.home === "1");
